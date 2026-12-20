@@ -6,6 +6,7 @@ import { Badge } from "@/core/ui/Badge";
 import { CopyableValue } from "@/core/ui/CopyableValue";
 import { Field } from "@/core/ui/Field";
 import { Input } from "@/core/ui/Input";
+import { BalanceViewerExport } from "@/features/balance-viewer/components/BalanceViewerExport";
 import { copy } from "@/features/balance-viewer/copy";
 import {
   balanceMatchesFilter,
@@ -30,6 +31,9 @@ export function BalanceViewerResult({ data }: { data: AccountBalances }) {
           <CardTitle>{copy.noBalancesTitle}</CardTitle>
         </CardHeader>
         <p className="text-sm leading-6 text-[#4e5c73]">{copy.noBalancesDescription}</p>
+        <div className="mt-4">
+          <BalanceViewerExport data={data} />
+        </div>
       </Card>
     );
   }
@@ -39,6 +43,10 @@ export function BalanceViewerResult({ data }: { data: AccountBalances }) {
       <CardHeader>
         <CardTitle>{copy.resultTitle}</CardTitle>
       </CardHeader>
+
+      <div className="mb-4">
+        <BalanceViewerExport data={data} />
+      </div>
 
       <div className="mb-4">
         <Field label={copy.filterLabel} hint={copy.filterHint}>

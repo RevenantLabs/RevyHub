@@ -17,6 +17,8 @@ export const copy = {
   noBalancesTitle: "This account holds no balances",
   noBalancesDescription:
     "The account exists but currently has no asset lines. This is unusual — every funded account holds at least a native XLM balance.",
+  exportHint: "Export a JSON snapshot of these balances.",
+  exportLabel: "Export as JSON",
   columnAsset: "Asset",
   columnBalance: "Balance",
   columnIssuer: "Issuer",
