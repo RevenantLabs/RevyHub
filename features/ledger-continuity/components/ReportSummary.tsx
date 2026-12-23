@@ -1,0 +1,3 @@
+import { copy } from "@/features/ledger-continuity/copy";
+import type { ContinuityReport } from "@/features/ledger-continuity/types";
+export function ReportSummary({ result }: { result: ContinuityReport }) { return <><h2 className="text-lg font-bold">{copy.summaryTitle}</h2><dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{[[copy.inputRows, result.inputRows], [copy.networkCount, result.networks.length], [copy.duplicateCount, result.duplicateCount], [copy.conflictCount, result.conflictCount]].map(([label, value]) => <div key={label} className="rounded border border-slate-200 p-2"><dt className="text-xs">{label}</dt><dd className="text-lg font-bold">{value}</dd></div>)}</dl></>; }
