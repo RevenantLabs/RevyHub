@@ -70,12 +70,9 @@ export function parseFeeBumpReplacementComparatorInput({
 
 /** Reports which input field an error belongs to, for field-level messaging. */
 export function sideFor(
-  code: FeeBumpReplacementComparatorErrorCode,
+  _code: FeeBumpReplacementComparatorErrorCode,
   detail?: DecodeRejectionDetail
 ): EnvelopeSide | null {
   if (detail === "left" || detail === "right") return detail;
-  if (code === "malformed_data" || code === "unsupported_variant") {
-    return detail === "left" || detail === "right" ? detail : null;
-  }
   return null;
 }
