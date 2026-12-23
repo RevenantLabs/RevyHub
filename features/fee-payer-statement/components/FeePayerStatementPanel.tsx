@@ -14,7 +14,7 @@ export function FeePayerStatementPanel() {
   const { state, submitText, submitFile, reset, redactions } = useFeePayerStatement();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>
       <Card>
         <FeePayerStatementForm
           key={redactions}

@@ -1,4 +1,5 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@/core/ui/Card";
+import { DataList } from "@/core/ui/DataList";
 import { copy } from "@/features/fee-payer-statement/copy";
 import {
   formatAccount,
@@ -7,6 +8,8 @@ import {
   sourceAnchor
 } from "@/features/fee-payer-statement/lib/format";
 import type { DailyFeeGroup } from "@/features/fee-payer-statement/types";
+
+const wrapStyle = { minWidth: 0, overflowWrap: "anywhere" as const };
 
 export function DailyFeesView({ days }: { days: DailyFeeGroup[] }) {
   return (
@@ -20,46 +23,34 @@ export function DailyFeesView({ days }: { days: DailyFeeGroup[] }) {
         role="region"
         aria-label={copy.dailyTableLabel}
         tabIndex={0}
-        className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47a8c7]"
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47a8c7]"
+        style={wrapStyle}
       >
-        <table className="min-w-[40rem] w-full text-left text-sm">
-          <caption className="sr-only">{copy.dailyCaption}</caption>
-          <thead>
-            <tr className="border-b border-[#e3ebf5] text-xs uppercase tracking-wide text-[#4e5c73]">
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnDay}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnPayer}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnSuccessful}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnFailed}
-              </th>
-              <th scope="col" className="py-2">
-                {copy.columnCount}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {days.map((group) => (
-              <tr key={`${group.payer}-${group.utcDay}`} className="border-b border-[#e3ebf5]">
-                <td className="py-2 pr-3">
-                  <time dateTime={group.utcDay}>{group.utcDay}</time>
-                </td>
-                <td className="py-2 pr-3 font-mono text-xs">{formatAccount(group.payer)}</td>
-                <td className="py-2 pr-3">{formatStroops(group.successfulStroops)}</td>
-                <td className="py-2 pr-3">{formatStroops(group.failedStroops)}</td>
-                <td className="py-2">
-                  {group.successfulCount} {copy.successfulLabel} · {group.failedCount}{" "}
-                  {copy.failedLabel}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ol className="space-y-3" style={wrapStyle}>
+          {days.map((group) => (
+            <li
+              key={`${group.payer}-${group.utcDay}`}
+              className="rounded-md border border-[#e3ebf5] p-3"
+              style={wrapStyle}
+            >
+              <DataList
+                items={[
+                  {
+                    label: copy.columnDay,
+                    value: <time dateTime={group.utcDay}>{group.utcDay}</time>
+                  },
+                  { label: copy.columnPayer, value: formatAccount(group.payer), mono: true },
+                  { label: copy.columnSuccessful, value: formatStroops(group.successfulStroops) },
+                  { label: copy.columnFailed, value: formatStroops(group.failedStroops) },
+                  {
+                    label: copy.columnCount,
+                    value: `${group.successfulCount} ${copy.successfulLabel} · ${group.failedCount} ${copy.failedLabel}`
+                  }
+                ]}
+              />
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="mt-5 space-y-4">

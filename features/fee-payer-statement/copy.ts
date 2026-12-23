@@ -64,7 +64,7 @@ export const copy = {
 
   dailyTitle: "Charged fees by payer and UTC day",
   dailyCaption: "Successful and failed included fees are totalled separately for each payer and UTC day.",
-  dailyTableLabel: "Daily fee totals, scroll horizontally if needed",
+  dailyTableLabel: "Daily fee totals",
   columnDay: "UTC day",
   columnPayer: "Fee payer",
   columnSuccessful: "Successful stroops",
@@ -78,7 +78,7 @@ export const copy = {
 
   resolutionTitle: "Resolved payers and exclusions",
   resolutionCaption: "Each unique outer transaction, the account that paid, and rows that were excluded.",
-  resolutionTableLabel: "Resolved fee payers, scroll horizontally if needed",
+  resolutionTableLabel: "Resolved fee payers",
   columnRow: "Row",
   columnKind: "Kind",
   columnHash: "Record hash",

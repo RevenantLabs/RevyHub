@@ -1,4 +1,5 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@/core/ui/Card";
+import { DataList } from "@/core/ui/DataList";
 import { copy } from "@/features/fee-payer-statement/copy";
 import {
   formatAccount,
@@ -9,6 +10,8 @@ import {
   sourceAnchor
 } from "@/features/fee-payer-statement/lib/format";
 import type { PayerResolution } from "@/features/fee-payer-statement/types";
+
+const wrapStyle = { minWidth: 0, overflowWrap: "anywhere" as const };
 
 export function PayerResolutionView({ resolution }: { resolution: PayerResolution }) {
   return (
@@ -22,51 +25,41 @@ export function PayerResolutionView({ resolution }: { resolution: PayerResolutio
         role="region"
         aria-label={copy.resolutionTableLabel}
         tabIndex={0}
-        className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47a8c7]"
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47a8c7]"
+        style={wrapStyle}
       >
-        <table className="min-w-[40rem] w-full text-left text-sm">
-          <caption className="sr-only">{copy.resolutionCaption}</caption>
-          <thead>
-            <tr className="border-b border-[#e3ebf5] text-xs uppercase tracking-wide text-[#4e5c73]">
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnRow}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnKind}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnPayer}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnInnerSource}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnOuter}
-              </th>
-              <th scope="col" className="py-2 pr-3">
-                {copy.columnFee}
-              </th>
-              <th scope="col" className="py-2">
-                {copy.columnStatus}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {resolution.resolved.map((charge) => (
-              <tr key={charge.outerIdentity} className="border-b border-[#e3ebf5]">
-                <td className="py-2 pr-3">{charge.row}</td>
-                <td className="py-2 pr-3">{formatKind(charge.kind)}</td>
-                <td className="py-2 pr-3 font-mono text-xs">{formatAccount(charge.payer)}</td>
-                <td className="py-2 pr-3 font-mono text-xs">{formatAccount(charge.innerSource)}</td>
-                <td className="py-2 pr-3 font-mono text-xs">{formatHash(charge.outerIdentity)}</td>
-                <td className="py-2 pr-3">{formatStroops(charge.feeCharged)}</td>
-                <td className="py-2">
-                  {charge.successful ? copy.successfulLabel : copy.failedLabel}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ol className="space-y-3" style={wrapStyle}>
+          {resolution.resolved.map((charge) => (
+            <li
+              key={charge.outerIdentity}
+              className="rounded-md border border-[#e3ebf5] p-3"
+              style={wrapStyle}
+            >
+              <DataList
+                items={[
+                  { label: copy.columnRow, value: String(charge.row) },
+                  { label: copy.columnKind, value: formatKind(charge.kind) },
+                  { label: copy.columnPayer, value: formatAccount(charge.payer), mono: true },
+                  {
+                    label: copy.columnInnerSource,
+                    value: formatAccount(charge.innerSource),
+                    mono: true
+                  },
+                  {
+                    label: copy.columnOuter,
+                    value: formatHash(charge.outerIdentity),
+                    mono: true
+                  },
+                  { label: copy.columnFee, value: formatStroops(charge.feeCharged) },
+                  {
+                    label: copy.columnStatus,
+                    value: charge.successful ? copy.successfulLabel : copy.failedLabel
+                  }
+                ]}
+              />
+            </li>
+          ))}
+        </ol>
       </div>
 
       <h3 className="mt-5 text-sm font-bold text-[#172033]">{copy.exclusionsTitle}</h3>
@@ -88,10 +81,10 @@ export function PayerResolutionView({ resolution }: { resolution: PayerResolutio
             <p className="font-bold text-[#172033]">
               {copy.columnRow} {record.row} · {formatKind(record.kind)}
             </p>
-            <p className="font-mono text-xs text-[#4e5c73]">
+            <p className="font-mono text-xs text-[#4e5c73]" style={{ overflowWrap: "anywhere" }}>
               {copy.columnHash}: {record.hash}
             </p>
-            <p className="font-mono text-xs text-[#4e5c73]">
+            <p className="font-mono text-xs text-[#4e5c73]" style={{ overflowWrap: "anywhere" }}>
               {copy.columnOuter}: {record.outerIdentity ?? copy.unknownValue}
             </p>
           </li>
