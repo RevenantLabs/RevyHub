@@ -326,18 +326,18 @@ function collectFromOperations(
  * Reads every ledger-entry change the installed SDK exposes for a metadata
  * variant and returns paired before/after balance observations.
  *
- * `TransactionMeta` is switched on an Int, so the arm name comes from
- * `meta.arm()` — `meta.switch().name` is undefined for integer discriminants.
+ * `TransactionMeta` is switched on an Int, so the discriminant is the number
+ * from `meta.switch()` — `.name` is undefined for integer discriminants.
  */
 export function extractEntryChangePairs(meta: xdr.TransactionMeta): ExtractedChanges {
-  const arm = meta.arm() as string;
+  const discriminant = meta.switch();
 
-  if (arm === "operations") {
+  if (discriminant === 0) {
     const collected = collectFromOperations(meta.operations());
     return { variant: "operations", ...collected };
   }
 
-  if (arm === "v1") {
+  if (discriminant === 1) {
     const body = meta.v1();
     const before = pairLedgerEntryChanges(body.txChanges(), "tx_before", null);
     const ops = collectFromOperations(body.operations());
@@ -348,7 +348,7 @@ export function extractEntryChangePairs(meta: xdr.TransactionMeta): ExtractedCha
     };
   }
 
-  if (arm === "v2") {
+  if (discriminant === 2) {
     const body = meta.v2();
     const before = pairLedgerEntryChanges(body.txChangesBefore(), "tx_before", null);
     const ops = collectFromOperations(body.operations());
@@ -363,7 +363,7 @@ export function extractEntryChangePairs(meta: xdr.TransactionMeta): ExtractedCha
     };
   }
 
-  if (arm === "v3") {
+  if (discriminant === 3) {
     const body = meta.v3();
     const before = pairLedgerEntryChanges(body.txChangesBefore(), "tx_before", null);
     const ops = collectFromOperations(body.operations());
@@ -378,11 +378,20 @@ export function extractEntryChangePairs(meta: xdr.TransactionMeta): ExtractedCha
     };
   }
 
-  throw new Error(`unsupported meta variant: ${arm}`);
+  throw new Error(`unsupported meta variant: ${discriminant}`);
 }
 
 export function metaVariantName(meta: xdr.TransactionMeta): MetaVariant | null {
-  const arm = meta.arm();
-  if (arm === "operations" || arm === "v1" || arm === "v2" || arm === "v3") return arm;
-  return null;
+  switch (meta.switch()) {
+    case 0:
+      return "operations";
+    case 1:
+      return "v1";
+    case 2:
+      return "v2";
+    case 3:
+      return "v3";
+    default:
+      return null;
+  }
 }

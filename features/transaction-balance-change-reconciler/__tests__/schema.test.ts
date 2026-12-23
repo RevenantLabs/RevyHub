@@ -33,9 +33,9 @@ describe("parseTransactionBalanceChangeReconcilerInput", () => {
   });
 
   it("rejects empty fields", () => {
-    expect(parseTransactionBalanceChangeReconcilerInput({ ...base, metaXdr: "" }).code).toBe(
-      "empty_input"
-    );
+    const parsed = parseTransactionBalanceChangeReconcilerInput({ ...base, metaXdr: "" });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) expect(parsed.code).toBe("empty_input");
   });
 
   it("rejects a secret seed without echoing it", () => {
@@ -48,15 +48,21 @@ describe("parseTransactionBalanceChangeReconcilerInput", () => {
   });
 
   it("rejects malformed base64", () => {
-    expect(
-      parseTransactionBalanceChangeReconcilerInput({ ...base, resultXdr: notBase64 }).code
-    ).toBe("malformed_data");
+    const parsed = parseTransactionBalanceChangeReconcilerInput({
+      ...base,
+      resultXdr: notBase64
+    });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) expect(parsed.code).toBe("malformed_data");
   });
 
   it("rejects oversized input", () => {
     expect(tooLargeXdr.length).toBeGreaterThan(MAX_XDR_LENGTH);
-    expect(
-      parseTransactionBalanceChangeReconcilerInput({ ...base, metaXdr: tooLargeXdr }).code
-    ).toBe("too_large");
+    const parsed = parseTransactionBalanceChangeReconcilerInput({
+      ...base,
+      metaXdr: tooLargeXdr
+    });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) expect(parsed.code).toBe("too_large");
   });
 });

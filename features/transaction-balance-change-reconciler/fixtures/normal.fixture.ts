@@ -44,6 +44,17 @@ function emptyResultExt(): xdr.TransactionResultExt {
   return new (xdr.TransactionResultExt as unknown as new (v: 0) => xdr.TransactionResultExt)(0);
 }
 
+function emptyExtensionPoint(): xdr.ExtensionPoint {
+  return new (xdr.ExtensionPoint as unknown as new (v: 0) => xdr.ExtensionPoint)(0);
+}
+
+function transactionMeta(discriminant: 0 | 1 | 2 | 3, value: unknown): xdr.TransactionMeta {
+  return new (xdr.TransactionMeta as unknown as new (
+    v: 0 | 1 | 2 | 3,
+    body: unknown
+  ) => xdr.TransactionMeta)(discriminant, value);
+}
+
 export function makeAccountEntry(
   kp: Keypair,
   balanceStroops: string,
@@ -55,7 +66,7 @@ export function makeAccountEntry(
       new xdr.AccountEntry({
         accountId: accountId(kp),
         balance: xdr.Int64.fromString(balanceStroops),
-        seqNum: xdr.SequenceNumber.fromString(seq),
+        seqNum: xdr.Int64.fromString(seq),
         numSubEntries: 0,
         inflationDest: null,
         flags: 0,
@@ -105,16 +116,16 @@ export function encodeMeta(
   const txAfter = parts.txAfter ?? [];
 
   if (variant === 0) {
-    return new xdr.TransactionMeta(0, operations).toXDR("base64");
+    return transactionMeta(0, operations).toXDR("base64");
   }
   if (variant === 1) {
-    return new xdr.TransactionMeta(
+    return transactionMeta(
       1,
       new xdr.TransactionMetaV1({ txChanges: txBefore, operations })
     ).toXDR("base64");
   }
   if (variant === 2) {
-    return new xdr.TransactionMeta(
+    return transactionMeta(
       2,
       new xdr.TransactionMetaV2({
         txChangesBefore: txBefore,
@@ -124,10 +135,10 @@ export function encodeMeta(
     ).toXDR("base64");
   }
 
-  return new xdr.TransactionMeta(
+  return transactionMeta(
     3,
     new xdr.TransactionMetaV3({
-      ext: new xdr.ExtensionPoint(0),
+      ext: emptyExtensionPoint(),
       txChangesBefore: txBefore,
       operations,
       txChangesAfter: txAfter,
