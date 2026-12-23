@@ -16,7 +16,7 @@ export function TransactionDependenciesPanel() {
   const secretRejected = state.status === "error" && state.code === "secret_key";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>
       <SamplePanel />
 
       <Card>

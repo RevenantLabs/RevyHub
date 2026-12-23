@@ -1,4 +1,5 @@
 import { Card, CardHeader, CardTitle } from "@/core/ui/Card";
+import { DataList } from "@/core/ui/DataList";
 import { copy } from "@/features/transaction-dependencies/copy";
 import {
   formatAccount,
@@ -9,6 +10,8 @@ import {
   formatRequirement
 } from "@/features/transaction-dependencies/lib/format";
 import type { DraftRequirements } from "@/features/transaction-dependencies/types";
+
+const wrapStyle = { minWidth: 0, overflowWrap: "anywhere" as const };
 
 export function DraftRequirementsView({ drafts }: { drafts: readonly DraftRequirements[] }) {
   return (
@@ -24,6 +27,7 @@ export function DraftRequirementsView({ drafts }: { drafts: readonly DraftRequir
             tabIndex={-1}
             className="scroll-mt-4 rounded-md border border-[#e3ebf5] p-4"
             aria-labelledby={`${copy.draftAnchor(draft.id)}-title`}
+            style={wrapStyle}
           >
             <h3
               id={`${copy.draftAnchor(draft.id)}-title`}
@@ -34,67 +38,54 @@ export function DraftRequirementsView({ drafts }: { drafts: readonly DraftRequir
             <p className="mt-1 font-mono text-xs text-[#4e5c73]">{formatAccount(draft.sourceAccount)}</p>
 
             {draft.operations.length ? (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
-                  <caption className="sr-only">
-                    {copy.requirementsCaption}: {draft.id}
-                  </caption>
-                  <thead>
-                    <tr className="border-b border-[#e3ebf5]">
-                      <th scope="col" className="py-2 pr-3 font-bold text-[#4e5c73]">
-                        {copy.columnOperation}
-                      </th>
-                      <th scope="col" className="py-2 pr-3 font-bold text-[#4e5c73]">
-                        {copy.columnType}
-                      </th>
-                      <th scope="col" className="py-2 pr-3 font-bold text-[#4e5c73]">
-                        {copy.columnAccount}
-                      </th>
-                      <th scope="col" className="py-2 pr-3 font-bold text-[#4e5c73]">
-                        {copy.columnAsset}
-                      </th>
-                      <th scope="col" className="py-2 pr-3 font-bold text-[#4e5c73]">
-                        {copy.columnAmount}
-                      </th>
-                      <th scope="col" className="py-2 pr-3 font-bold text-[#4e5c73]">
-                        {copy.columnRequires}
-                      </th>
-                      <th scope="col" className="py-2 font-bold text-[#4e5c73]">
-                        {copy.columnProduces}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {draft.operations.map((operation) => (
-                      <tr key={operation.index} className="border-b border-[#f0f4f9] last:border-0">
-                        <th scope="row" className="py-3 pr-3 font-semibold text-[#172033]">
-                          {copy.operationPosition(draft.id, operation.index)}
-                        </th>
-                        <td className="py-3 pr-3 text-[#4e5c73]">
-                          {formatOperationType(operation.type)}
-                        </td>
-                        <td className="py-3 pr-3 font-mono text-xs text-[#172033]">
-                          {operation.destination
+              <ol
+                aria-label={`${copy.requirementsCaption}: ${draft.id}`}
+                className="mt-3 space-y-3"
+                style={wrapStyle}
+              >
+                {draft.operations.map((operation) => (
+                  <li
+                    key={operation.index}
+                    className="rounded-md border border-[#e3ebf5] p-3"
+                    style={wrapStyle}
+                  >
+                    <DataList
+                      items={[
+                        {
+                          label: copy.columnOperation,
+                          value: copy.operationPosition(draft.id, operation.index)
+                        },
+                        { label: copy.columnType, value: formatOperationType(operation.type) },
+                        {
+                          label: copy.columnAccount,
+                          value: operation.destination
                             ? formatAccount(operation.destination)
-                            : formatAccount(operation.sourceAccount)}
-                        </td>
-                        <td className="py-3 pr-3 text-[#4e5c73]">{formatAssetLabel(operation.asset)}</td>
-                        <td className="py-3 pr-3 font-mono text-xs text-[#172033]">
-                          {formatAmount(operation.amount ?? operation.limit ?? operation.startingBalance)}
-                        </td>
-                        <td className="py-3 pr-3 text-[#4e5c73]">
-                          {operation.requires.map((item) => formatRequirement(item)).join("; ")}
-                        </td>
-                        <td className="py-3 text-[#4e5c73]">
-                          {operation.produces.length
+                            : formatAccount(operation.sourceAccount),
+                          mono: true
+                        },
+                        { label: copy.columnAsset, value: formatAssetLabel(operation.asset) },
+                        {
+                          label: copy.columnAmount,
+                          value: formatAmount(
+                            operation.amount ?? operation.limit ?? operation.startingBalance
+                          ),
+                          mono: true
+                        },
+                        {
+                          label: copy.columnRequires,
+                          value: operation.requires.map((item) => formatRequirement(item)).join("; ")
+                        },
+                        {
+                          label: copy.columnProduces,
+                          value: operation.produces.length
                             ? operation.produces.map((item) => formatProduction(item)).join("; ")
-                            : "—"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                            : "—"
+                        }
+                      ]}
+                    />
+                  </li>
+                ))}
+              </ol>
             ) : null}
 
             <div className="mt-3">
