@@ -45,8 +45,11 @@ async function fetchBumpTarget(
   if (!response.ok) throw new HorizonResponseError(response.status);
   const body = (await response.json()) as { _embedded?: { records?: unknown } };
   const records = body?._embedded?.records;
-  if (!Array.isArray(records) || records.length > PAGE_SIZE) {
-    throw new PageDecodeError(records && records.length > PAGE_SIZE ? "too_large" : "malformed_data");
+  if (!Array.isArray(records)) {
+    throw new PageDecodeError("malformed_data");
+  }
+  if (records.length > PAGE_SIZE) {
+    throw new PageDecodeError("too_large");
   }
 
   for (const raw of records as HorizonOperationRecord[]) {

@@ -1,8 +1,9 @@
 import { Keypair } from "@stellar/stellar-sdk";
 import type { HorizonTransactionRecord } from "@/features/transaction-sequence-gap-auditor/types";
 
-export const accountId = Keypair.fromRawEd25519Seed(Uint8Array.from({ length: 32 }, (_, i) => i + 1))
-  .publicKey();
+export const accountId = Keypair.fromRawEd25519Seed(
+  Buffer.from(Uint8Array.from({ length: 32 }, (_, i) => i + 1))
+).publicKey();
 
 export function transactionRecord(
   sequence: string,
