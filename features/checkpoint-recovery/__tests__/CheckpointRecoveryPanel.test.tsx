@@ -1,0 +1,9 @@
+import { describe, expect, it } from "vitest";
+import { renderFeature, screen, waitFor } from "@/core/testing/render";
+import { CheckpointRecoveryPanel } from "../components/CheckpointRecoveryPanel";
+import { copy } from "../copy";
+import { sampleInput } from "../fixtures/checkpointRecovery.fixture";
+describe("checkpoint recovery panel", () => {
+  it("loads sample, shows source-linked details and clears old results on edit", async () => { const { user } = renderFeature(<CheckpointRecoveryPanel />); await user.click(screen.getByRole("button", { name: copy.sample })); expect(screen.getByLabelText(copy.formLabel)).toHaveValue(sampleInput); await user.click(screen.getByRole("button", { name: copy.submit })); expect(await screen.findByText(copy.resultTitle)).toBeInTheDocument(); expect(screen.getAllByText(/streams\[0\]/).length).toBeGreaterThan(0); await user.clear(screen.getByLabelText(copy.formLabel)); expect(screen.queryByText(copy.resultTitle)).not.toBeInTheDocument(); await user.click(screen.getByRole("button", { name: copy.submit })); expect(await screen.findByRole("alert")).toHaveTextContent("input"); await user.click(screen.getByRole("button", { name: copy.reset })); expect(screen.getByText(copy.emptyTitle)).toBeInTheDocument(); });
+  it("accepts a local file and never echoes a seed-like value", async () => { const { user } = renderFeature(<CheckpointRecoveryPanel />); await user.upload(screen.getByLabelText(copy.fileLabel), new File([sampleInput], "checkpoints.json", { type: "application/json" })); await waitFor(() => expect(screen.getByLabelText(copy.formLabel)).toHaveValue(sampleInput)); const seed = "S" + "A".repeat(55); await user.clear(screen.getByLabelText(copy.formLabel)); await user.paste(seed); expect(screen.getByRole("alert")).toHaveTextContent(copy.rejected); expect(screen.getByLabelText(copy.formLabel)).toHaveValue(""); expect(document.body.textContent).not.toContain(seed); });
+});
