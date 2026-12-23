@@ -15,7 +15,7 @@ export function SettlementDelayPanel() {
   const { state, submitText, submitFile, reset } = useSettlementDelay();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>
       <Card>
         <p className="mb-2 text-sm font-bold text-[#172033]">{copy.sampleTitle}</p>
         <p className="mb-4 text-sm leading-6 text-[#4e5c73]">{copy.sampleDescription}</p>
