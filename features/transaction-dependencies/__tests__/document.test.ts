@@ -18,8 +18,9 @@ describe("readDecodedDocument", () => {
   it("reports an invalid destination with a field path", () => {
     const result = readDecodedDocument(invalidAddressDocument);
     expect(result.ok).toBe(false);
-    if (!result.ok && Array.isArray(result.code)) {
-      expect(result.code).toEqual(
+    if (!result.ok) {
+      expect(result.code).toBe("invalid_document");
+      expect(result.detail).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             path: "drafts[0].operations[0].destination",

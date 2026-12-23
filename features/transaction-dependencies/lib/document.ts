@@ -24,7 +24,7 @@ import {
   type ValidationIssue
 } from "@/features/transaction-dependencies/types";
 
-export type DocumentReadError = TransactionDependenciesErrorCode | ValidationIssue[];
+export type DocumentReadError = TransactionDependenciesErrorCode;
 
 function issue(path: string, code: FieldIssueCode): ValidationIssue {
   return { path, code };
@@ -211,7 +211,9 @@ function readEvidence(raw: unknown, issues: ValidationIssue[]): LedgerEvidence {
  * Field problems are collected with paths so the UI can point at the draft or
  * operation that needs fixing. Expected failures stay in a Result.
  */
-export function readDecodedDocument(raw: unknown): Result<DecodedDocument, DocumentReadError> {
+export function readDecodedDocument(
+  raw: unknown
+): Result<DecodedDocument, DocumentReadError, ValidationIssue[]> {
   if (!isRecord(raw)) return err("invalid_input");
 
   const issues: ValidationIssue[] = [];
@@ -224,12 +226,12 @@ export function readDecodedDocument(raw: unknown): Result<DecodedDocument, Docum
 
   if (!Array.isArray(raw.drafts)) {
     issues.push(issue("drafts", raw.drafts === undefined ? "missing_field" : "invalid_field"));
-    return err(issues);
+    return err("invalid_document", issues);
   }
 
   if (raw.drafts.length > MAX_DRAFTS) {
     issues.push(issue("drafts", "too_many_drafts"));
-    return err(issues);
+    return err("invalid_document", issues);
   }
 
   const drafts: DecodedDraft[] = [];
@@ -305,7 +307,7 @@ export function readDecodedDocument(raw: unknown): Result<DecodedDocument, Docum
   const evidence = readEvidence(raw.evidence, issues);
 
   if (issues.length || !network) {
-    return err(issues.length ? issues : [issue("network", "invalid_field")]);
+    return err("invalid_document", issues.length ? issues : [issue("network", "invalid_field")]);
   }
 
   return ok({

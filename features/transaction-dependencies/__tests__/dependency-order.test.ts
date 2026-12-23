@@ -15,7 +15,7 @@ import {
 function mapped(json: string) {
   const result = mapTransactionDependencies(json);
   expect(result.ok).toBe(true);
-  if (!result.ok) throw new Error(result.code.code);
+  if (!result.ok) throw new Error(result.code);
   return result.value;
 }
 

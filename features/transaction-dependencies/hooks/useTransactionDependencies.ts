@@ -32,8 +32,8 @@ export function useTransactionDependencies() {
     if (isErr(mapped)) {
       setState({
         status: "error",
-        code: mapped.code.code,
-        ...(mapped.code.issues ? { issues: mapped.code.issues } : {})
+        code: mapped.code,
+        ...(mapped.detail ? { issues: mapped.detail } : {})
       });
       return;
     }

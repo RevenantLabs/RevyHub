@@ -11,11 +11,6 @@ import type {
   ValidationIssue
 } from "@/features/transaction-dependencies/types";
 
-export type MapFailure = {
-  code: TransactionDependenciesErrorCode;
-  issues?: ValidationIssue[];
-};
-
 function resultKind(
   draftCount: number,
   cycles: number,
@@ -40,19 +35,16 @@ function resultKind(
  */
 export function mapTransactionDependencies(
   raw: string
-): Result<TransactionDependenciesResult, MapFailure> {
+): Result<TransactionDependenciesResult, TransactionDependenciesErrorCode, ValidationIssue[]> {
   const bounded = parseDraftInput(raw);
-  if (!bounded.ok) return err({ code: bounded.code });
+  if (!bounded.ok) return err(bounded.code);
 
   const parsed = parseDraftJson(bounded.value);
-  if (!parsed.ok) return err({ code: parsed.code });
+  if (!parsed.ok) return err(parsed.code);
 
   const document = readDecodedDocument(parsed.value);
   if (!document.ok) {
-    if (Array.isArray(document.code)) {
-      return err({ code: "invalid_document", issues: document.code });
-    }
-    return err({ code: document.code });
+    return err(document.code, document.detail);
   }
 
   const requirements = extractDocumentRequirements(document.value);
